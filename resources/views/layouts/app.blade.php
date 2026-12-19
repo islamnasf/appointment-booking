@@ -47,8 +47,10 @@
     </header>
 
     <main>
-        {{ $slot ?? '' }}
         @yield('content')
+        @if (isset($slot) && ! is_array($slot))
+            {!! $slot !!}
+        @endif
     </main>
 
     <footer class="site-footer">

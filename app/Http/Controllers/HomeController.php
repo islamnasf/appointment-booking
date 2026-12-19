@@ -35,10 +35,10 @@ class HomeController extends Controller
         if ($featured) {
             foreach (range(0, 13) as $offset) {
                 $day = CarbonImmutable::today()->addDays($offset);
-                $slots = $slots->slotsFor($featured, $day);
+                $daySlots = $slots->slotsFor($featured, $day);
 
-                if ($slots !== []) {
-                    $featuredSlots = array_slice($slots, 0, 8);
+                if ($daySlots !== []) {
+                    $featuredSlots = array_slice($daySlots, 0, 8);
                     break;
                 }
             }
