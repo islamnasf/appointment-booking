@@ -116,7 +116,7 @@ released), lead-time rules, policies and role access, and the auth flows.
 
 ## Deployment
 
-The included `Dockerfile` builds a production image (Apache + PHP 8.3, `pdo_pgsql`, cached config,
+The included `Dockerfile` builds a production image (Apache + PHP 8.4, `pdo_pgsql`, cached config,
 routes and views). `docker/entrypoint.sh` maps Apache to Render's `$PORT` and runs migrations on
 each deploy.
 
