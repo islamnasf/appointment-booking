@@ -12,6 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Render (and most hosts) terminate TLS at the proxy, so the app must
+        // trust the forwarded headers to generate https URLs.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'admin' => App\Http\Middleware\EnsureUserIsAdmin::class,
         ]);
