@@ -12,30 +12,28 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::create([
+        // Idempotent: safe to run on every deploy of the demo.
+        User::updateOrCreate(['email' => 'admin@cadence.test'], [
             'name' => 'Islam Nasef',
-            'email' => 'admin@cadence.test',
             'password' => 'password',
             'role' => User::ROLE_ADMIN,
             'phone' => '+201225933893',
         ]);
 
-        User::create([
+        User::updateOrCreate(['email' => 'staff@cadence.test'], [
             'name' => 'Mariam Adel',
-            'email' => 'staff@cadence.test',
             'password' => 'password',
             'role' => User::ROLE_STAFF,
         ]);
 
-        $customer = User::create([
+        $customer = User::updateOrCreate(['email' => 'customer@cadence.test'], [
             'name' => 'Omar Khaled',
-            'email' => 'customer@cadence.test',
             'password' => 'password',
             'role' => User::ROLE_CUSTOMER,
             'phone' => '+201000000001',
         ]);
 
-        $consultation = Service::create([
+        $consultation = Service::updateOrCreate(['slug' => 'discovery-call'], [
             'name' => 'Discovery Call',
             'slug' => 'discovery-call',
             'description' => 'A 30-minute call to understand your goals and recommend the right next step.',
@@ -45,9 +43,8 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        $strategy = Service::create([
+        $strategy = Service::updateOrCreate(['slug' => 'strategy-session'], [
             'name' => 'Strategy Session',
-            'slug' => 'strategy-session',
             'description' => 'A focused one-hour working session with a written action plan afterwards.',
             'duration_minutes' => 60,
             'price' => 120,
@@ -55,9 +52,8 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
 
-        $review = Service::create([
+        $review = Service::updateOrCreate(['slug' => 'technical-review'], [
             'name' => 'Technical Review',
-            'slug' => 'technical-review',
             'description' => 'We review your Laravel codebase and leave a prioritised list of fixes.',
             'duration_minutes' => 45,
             'price' => 90,
@@ -67,16 +63,20 @@ class DatabaseSeeder extends Seeder
 
         // Weekdays 09:00–12:00 for the short call.
         foreach ([1, 2, 3, 4, 5] as $weekday) {
-            $consultation->availabilities()->create(['weekday' => $weekday, 'start_time' => '09:00', 'end_time' => '12:00']);
+            $consultation->availabilities()->firstOrCreate(['weekday' => $weekday, 'start_time' => '09:00', 'end_time' => '12:00']);
         }
 
         // Weekdays 13:00–17:00 for the strategy session.
         foreach ([1, 2, 3, 4, 5] as $weekday) {
-            $strategy->availabilities()->create(['weekday' => $weekday, 'start_time' => '13:00', 'end_time' => '17:00']);
+            $strategy->availabilities()->firstOrCreate(['weekday' => $weekday, 'start_time' => '13:00', 'end_time' => '17:00']);
         }
 
         // Saturday mornings for the technical review.
-        $review->availabilities()->create(['weekday' => 6, 'start_time' => '10:00', 'end_time' => '14:00']);
+        $review->availabilities()->firstOrCreate(['weekday' => 6, 'start_time' => '10:00', 'end_time' => '14:00']);
+
+        if (Appointment::query()->exists()) {
+            return;
+        }
 
         $nextMonday = Carbon::now()->next(Carbon::MONDAY)->setTime(9, 0);
 

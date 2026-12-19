@@ -14,6 +14,11 @@ php artisan view:clear
 # Bring the database up to date on every deploy.
 php artisan migrate --force
 
+# The public demo ships with sample services and bookings.
+if [ "$SEED_DEMO_DATA" = "true" ]; then
+    php artisan db:seed --force
+fi
+
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
