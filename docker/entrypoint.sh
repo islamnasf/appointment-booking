@@ -15,7 +15,8 @@ php artisan view:clear
 php artisan migrate --force
 
 # The public demo ships with sample services and bookings.
-if [ "$SEED_DEMO_DATA" = "true" ]; then
+# The seeder is idempotent, so this is safe on every deploy.
+if [ "${SEED_DEMO_DATA:-true}" = "true" ]; then
     php artisan db:seed --force
 fi
 
